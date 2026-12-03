@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Návrh – sekce Nepřítomnost (fáze 5)</title>
+<style>
+  :root {
+    --bg: #EFEFED; --surface: #F7F7F5; --ink: #111111; --ink-muted: #6B6B6B;
+    --ink-disabled: #9A9A9A; --line: #D9D9D6; --accent: #C43D22;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d6d6d3; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .wrap { display: flex; gap: 32px; padding: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 10px; }
+  .caption { font-size: 15px; font-weight: 600; }
+  .caption small { display: block; font-weight: 400; color: #444; font-size: 13px; margin-top: 4px; max-width: 390px; line-height: 1.4; }
+  .phone { width: 390px; background: var(--bg); padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .total { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .total b { font-size: 72px; font-weight: 300; letter-spacing: -2px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .total b span { font-size: 32px; color: var(--ink-muted); letter-spacing: 0; }
+  .total i { font-style: normal; font-size: 14px; color: var(--ink-muted); }
+  .bar { position: relative; height: 18px; background: var(--line); }
+  .seg { position: absolute; top: 0; bottom: 0; box-shadow: inset -1px 0 0 var(--bg); }
+  .labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-muted); margin-top: 6px; }
+  .fade { color: var(--ink-muted); font-size: 13px; text-align: center; border: 1px dashed var(--line); padding: 8px; }
+  .row { border-top: 1px solid var(--line); padding: 8px 0 2px; display: flex; flex-direction: column; gap: 2px; }
+  .head { display: flex; justify-content: space-between; align-items: center; height: 24px; }
+  .name { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .h { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .zero { font-weight: 400; color: var(--ink-muted); }
+  .muted { color: var(--ink-muted); }
+  .slider { position: relative; height: 32px; }
+  .track { position: absolute; left: 0; right: 0; top: 12px; height: 8px; border-radius: 999px; background: var(--line); }
+  .fill { position: absolute; left: 0; top: 12px; height: 8px; border-radius: 999px; }
+  .thumb { position: absolute; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); }
+  .toggle { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
+  .toggle .right { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 15px; }
+  .pill { height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ink); font-size: 15px; display: inline-flex; align-items: center; background: transparent; align-self: flex-start; }
+  .btn { height: 56px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center; }
+  .note { font-size: 13px; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ============ A: sbaleno ============ -->
+<div class="col">
+  <div class="caption">A · Sbaleno (výchozí)
+    <small>Pod posledním projektem jeden řádek „Nepřítomnost“ se šipkou. Celý řádek je dotyková plocha 52 px.</small>
+  </div>
+  <div class="phone">
+    <div class="fade">… velké číslo, osa, pilulky a projekty beze změny …</div>
+    <div class="row">
+      <div class="head"><span class="name"><span class="dot" style="background:#A0785A"></span>Režie</span><span class="h">2 h</span></div>
+      <div class="slider"><div class="track"></div><div class="fill" style="background:#A0785A;width:calc((100% - 28px)*.2 + 14px)"></div><div class="thumb" style="left:calc((100% - 28px)*.2)"></div></div>
+    </div>
+    <div class="toggle">
+      <span>Nepřítomnost</span>
+      <span class="right"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </div>
+    <div class="btn">Uložit den</div>
+  </div>
+</div>
+
+<!-- ============ B: rozbaleno, Lékař 2 h ============ -->
+<div class="col">
+  <div class="caption">B · Rozbaleno: ráno lékař 2 h, pak 6 h práce
+    <small>Čtyři táhla v neutrální šedé, stejný styl jako projekty, bez ikony poznámky. Na ose nemají úsek, ale počítají se do velkého čísla i do „fond splněn“. Šipka ukazuje nahoru a vpravo je součet nepřítomností.</small>
+  </div>
+  <div class="phone">
+    <div class="total"><b>8<span> h</span></b><i>10:00–16:00 · vč. lékař 2 h · fond splněn</i></div>
+    <div>
+      <div class="bar"><div class="seg" style="left:33.33%;width:33.33%;background:#3E5C76"></div><div class="seg" style="left:66.67%;width:16.67%;background:#A0785A"></div></div>
+      <div class="labels"><span>6:00</span><span>9:00</span><span>12:00</span><span>15:00</span><span>18:00</span></div>
+    </div>
+    <div class="fade">… pilulky a projekty …</div>
+    <div class="toggle" style="border-bottom:none">
+      <span>Nepřítomnost</span>
+      <span class="right">2 h <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></span>
+    </div>
+    <div style="margin-top:-14px">
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Dovolená</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name"><span class="dot" style="background:var(--ink-disabled)"></span>Lékař</span><span class="h">2 h</span></div>
+        <div class="slider"><div class="track"></div><div class="fill" style="background:var(--ink-disabled);width:calc((100% - 28px)*.25 + 14px)"></div><div class="thumb" style="left:calc((100% - 28px)*.25)"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Nemoc</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Náhradní volno</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+    </div>
+    <span class="pill">Celý den dovolená</span>
+    <div class="btn">Uložit den</div>
+  </div>
+</div>
+
+<!-- ============ C: celý den dovolená ============ -->
+<div class="col">
+  <div class="caption">C · Po ťuknutí na „Celý den dovolená“
+    <small>Dovolená 8 h, projekty vynulované (podle rozhodnutí z fáze 0). Osa je prázdná, začátek práce není potřeba. Když už nějaké projekty měly hodiny, aplikace se nejdřív zeptá.</small>
+  </div>
+  <div class="phone">
+    <div class="total"><b>8<span> h</span></b><i>Dovolená · fond splněn</i></div>
+    <div>
+      <div class="bar"></div>
+      <div class="labels"><span>6:00</span><span>9:00</span><span>12:00</span><span>15:00</span><span>18:00</span></div>
+    </div>
+    <div class="fade">… projekty, všechny 0 h …</div>
+    <div class="toggle" style="border-bottom:none">
+      <span>Nepřítomnost</span>
+      <span class="right">8 h <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></span>
+    </div>
+    <div style="margin-top:-14px">
+      <div class="row">
+        <div class="head"><span class="name"><span class="dot" style="background:var(--ink-disabled)"></span>Dovolená</span><span class="h">8 h</span></div>
+        <div class="slider"><div class="track"></div><div class="fill" style="background:var(--ink-disabled);width:calc((100% - 28px)*1 + 14px)"></div><div class="thumb" style="left:calc((100% - 28px)*1)"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Lékař</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Nemoc</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+      <div class="row">
+        <div class="head"><span class="name muted"><span class="dot" style="background:var(--ink-disabled)"></span>Náhradní volno</span><span class="h zero">0 h</span></div>
+        <div class="slider"><div class="track"></div><div class="thumb" style="left:0"></div></div>
+      </div>
+    </div>
+    <span class="pill" style="background:var(--ink);color:#fff">Celý den dovolená</span>
+    <div class="btn">Uložit den</div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
