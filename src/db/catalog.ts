@@ -1,6 +1,7 @@
 import { db as defaultDb, type Project, type TrackitoDB, type Workplace } from './db'
 import { newId } from '../lib/id'
 import { PROJECT_COLORS } from '../lib/colors'
+import { projectHasRecords } from './days'
 
 // ---------- Projekty ----------
 
@@ -88,13 +89,8 @@ export async function setProjectArchived(
   })
 }
 
-/**
- * Smí se projekt smazat? Projekt se záznamy se jen archivuje.
- * Záznamy (Allocation) přibydou ve fázi 2, do té doby nemá žádný projekt záznamy.
- */
-export async function projectHasRecords(_id: string, _db: TrackitoDB = defaultDb): Promise<boolean> {
-  return false
-}
+/** Projekt se záznamy (Allocation) se nesmí smazat, jen archivovat. */
+export { projectHasRecords }
 
 export async function deleteProject(id: string, db: TrackitoDB = defaultDb): Promise<void> {
   if (await projectHasRecords(id, db)) {
