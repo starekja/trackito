@@ -307,6 +307,47 @@ button {
   margin: 0;
 }
 
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + 16px + max(0px, env(safe-area-inset-bottom) - 24px));
+  width: calc(100% - 2 * var(--pad-x));
+  max-width: calc(480px - 2 * var(--pad-x));
+  min-height: 48px;
+  padding: 0 8px 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-pill);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 60;
+  animation: toast-in var(--dur) ease-out;
+}
+
+.toast__action {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--on-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
 /* Ztmavení náběhne jen na pozadí, panel sám zůstává neprůhledný. */
 @keyframes fade-in {
   from {

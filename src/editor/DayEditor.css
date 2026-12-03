@@ -1,0 +1,245 @@
+/* ---------- Velké číslo ---------- */
+
+.day-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.day-total__number {
+  font-size: var(--fs-display);
+  font-weight: 300;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.day-total__unit {
+  font-size: 32px;
+  color: var(--ink-muted);
+  letter-spacing: 0;
+}
+
+.day-total__summary {
+  font-size: var(--fs-label);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ---------- Časová osa ---------- */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline__bar {
+  position: relative;
+  height: var(--timeline-h);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.timeline__segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* tenká mezera mezi úseky */
+  box-shadow: inset -1px 0 0 var(--bg);
+}
+
+.timeline__segment--lunch {
+  background: repeating-linear-gradient(135deg, var(--ink-muted) 0 1.5px, var(--bg) 1.5px 5px);
+}
+
+.timeline__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Pilulky začátku a pracoviště ---------- */
+
+.pill-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(-1 * var(--pad-x));
+  padding: 0 var(--pad-x);
+}
+
+.pill-row::-webkit-scrollbar {
+  display: none;
+}
+
+.pill--start {
+  padding: 0 14px;
+  width: 111px;
+}
+
+.pill--start-empty {
+  color: var(--ink-muted);
+  border-color: var(--ink-muted);
+}
+
+/* ---------- Projekty a táhla ---------- */
+
+.projects {
+  display: flex;
+  flex-direction: column;
+}
+
+.projects__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 2px;
+}
+
+.projects__reset {
+  min-height: 32px;
+}
+
+.projects__empty {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 16px 0;
+}
+
+.projects__empty a {
+  color: var(--ink);
+}
+
+.project-row {
+  border-top: 1px solid var(--line);
+  padding: 8px 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.project-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 24px;
+  gap: 8px;
+}
+
+.project-row__name {
+  font-size: var(--fs-body);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.project-row__hours {
+  font-size: var(--fs-pill);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.project-row__hours--zero {
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.slider {
+  position: relative;
+  height: 32px;
+  touch-action: pan-y;
+  cursor: pointer;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.slider__track,
+.slider__fill {
+  position: absolute;
+  left: 0;
+  top: 12px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+}
+
+.slider__track {
+  right: 0;
+  background: var(--line);
+}
+
+.slider__thumb {
+  position: absolute;
+  top: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--on-ink);
+  border: 1.5px solid var(--ink);
+}
+
+.slider:focus-visible .slider__thumb {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------- Panel začátku práce ---------- */
+
+.sheet__lead {
+  margin: -12px 0 0;
+  font-size: var(--fs-pill);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.start-grid__pill {
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-field {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-card);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.time-field__label {
+  font-size: var(--fs-pill);
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+.time-field__input {
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  text-align: right;
+  min-width: 0;
+}
+
+.time-field__input::-webkit-calendar-picker-indicator {
+  display: none;
+}

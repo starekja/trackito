@@ -127,16 +127,21 @@ describe('buildTimeline', () => {
 })
 
 describe('axisRange', () => {
-  it('výchozí rozsah 6:00–18:00', () => {
-    expect(axisRange(null)).toEqual({ from: h(6), to: h(18) })
+  it('výchozí rozsah 6:00–18:00 s popisky po 3 h', () => {
+    const def = { from: h(6), to: h(18), ticks: [h(6), h(9), h(12), h(15), h(18)] }
+    expect(axisRange(null)).toEqual(def)
     const tl = buildTimeline(h(8), [{ projectId: 'A', hours: 7.5, seq: 0 }], S)
-    expect(axisRange(tl)).toEqual({ from: h(6), to: h(18) })
+    expect(axisRange(tl)).toEqual(def)
   })
 
-  it('rozšíří se při začátku před 6:00 i konci po 18:00 na celé hodiny', () => {
+  it('rozšíří se při začátku před 6:00 i konci po 18:00 na popisek po 3 h', () => {
     const early = buildTimeline(h(5, 30), [{ projectId: 'A', hours: 2, seq: 0 }], S)
-    expect(axisRange(early)).toEqual({ from: h(5), to: h(18) })
+    expect(axisRange(early)).toMatchObject({ from: h(3), to: h(18) })
     const late = buildTimeline(h(12), [{ projectId: 'A', hours: 7, seq: 0 }], S)
-    expect(axisRange(late)).toEqual({ from: h(6), to: h(20) })
+    expect(axisRange(late)).toEqual({
+      from: h(6),
+      to: h(21),
+      ticks: [h(6), h(9), h(12), h(15), h(18), h(21)],
+    })
   })
 })

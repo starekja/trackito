@@ -99,16 +99,21 @@ export function buildTimeline(
 export const AXIS_DEFAULT_FROM = 6 * 60
 export const AXIS_DEFAULT_TO = 18 * 60
 
+/** Popisky osy jsou po 3 hodinách (6:00, 9:00, 12:00 …). */
+export const AXIS_TICK_MINUTES = 180
+
 /**
- * Rozsah časové osy. Výchozí 6:00–18:00, když práce začne dřív nebo skončí
- * později, rozsah se zvětší na celé hodiny.
+ * Rozsah časové osy. Výchozí 6:00–18:00. Když práce začne dřív nebo skončí
+ * později, rozsah se zvětší na nejbližší popisek po 3 h (např. 5:30 → od 3:00).
  */
-export function axisRange(timeline: Timeline | null): { from: number; to: number } {
+export function axisRange(timeline: Timeline | null): { from: number; to: number; ticks: number[] } {
   let from = AXIS_DEFAULT_FROM
   let to = AXIS_DEFAULT_TO
   if (timeline && timeline.workMinutes > 0) {
-    from = Math.min(from, Math.floor(timeline.start / 60) * 60)
-    to = Math.max(to, Math.ceil(timeline.end / 60) * 60)
+    from = Math.min(from, Math.floor(timeline.start / AXIS_TICK_MINUTES) * AXIS_TICK_MINUTES)
+    to = Math.max(to, Math.ceil(timeline.end / AXIS_TICK_MINUTES) * AXIS_TICK_MINUTES)
   }
-  return { from, to }
+  const ticks: number[] = []
+  for (let t = from; t <= to; t += AXIS_TICK_MINUTES) ticks.push(t)
+  return { from, to, ticks }
 }
