@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Clock } from 'lucide-react'
+import { Clock, FileText, PenLine } from 'lucide-react'
 import { listProjects, listWorkplaces } from '../db/catalog'
 import { getSettings } from '../db/days'
 import { HoursSlider } from '../components/HoursSlider'
@@ -10,7 +10,8 @@ import { useToast } from '../components/Toast'
 import { buildTimeline } from '../domain/timeline'
 import { dayBalance, dayTotals, type DayBalance } from '../domain/daySummary'
 import { formatHours, formatTime } from '../domain/format'
-import { hoursOf } from '../domain/dayEditorState'
+import { hoursOf, noteOf } from '../domain/dayEditorState'
+import { NoteSheet } from './NoteSheet'
 import { DEFAULT_SETTINGS, type ISODate } from '../domain/types'
 import { StartSheet } from './StartSheet'
 import { useDayEditor } from './useDayEditor'
@@ -50,6 +51,8 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
   const settings = useLiveQuery(() => getSettings(), []) ?? DEFAULT_SETTINGS
   const [startOpen, setStartOpen] = useState(false)
   const [saving, setSaving] = useState(false)
+  /** Projekt, jehož poznámka je otevřená. */
+  const [noteFor, setNoteFor] = useState<string | null>(null)
 
   const colorOf = useMemo(() => {
     const map = new Map(projects?.map((p) => [p.id, p.color]))
@@ -78,7 +81,8 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
   const visibleProjects = projects.filter(
     (p) => !p.archived || state.allocations.some((a) => a.projectId === p.id),
   )
-  const visibleWorkplaces = workplaces.filter((w) => !w.archived || w.id === state.workplaceId)
+  const noteProject = noteFor ? (projects.find((p) => p.id === noteFor) ?? null) : null
+  const visibleWorkplaces =workplaces.filter((w) => !w.archived || w.id === state.workplaceId)
 
   async function handleSave() {
     if (totals.covered === 0) {
@@ -154,17 +158,38 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
         {visibleProjects.map((p) => {
           const hours = hoursOf(state, p.id)
           const active = hours > 0
+          const note = noteOf(state, p.id)
           return (
             <div className="project-row" key={p.id}>
               <div className="project-row__head">
                 <span className={'project-row__name' + (active ? '' : ' muted')}>
                   <span className="dot" style={{ background: p.color }} />
-                  {p.name}
+                  <span className="project-row__title">{p.name}</span>
                 </span>
-                <span className={'project-row__hours' + (active ? '' : ' project-row__hours--zero')}>
-                  {formatHours(hours)} h
+                <span className="project-row__right">
+                  <span className={'project-row__hours' + (active ? '' : ' project-row__hours--zero')}>
+                    {formatHours(hours)} h
+                  </span>
+                  {active && (
+                    <button
+                      className={'note-button' + (note ? ' note-button--filled' : '')}
+                      aria-label={`${note ? 'Upravit' : 'Přidat'} poznámku k projektu ${p.name}`}
+                      onClick={() => setNoteFor(p.id)}
+                    >
+                      {note ? (
+                        <FileText size={18} strokeWidth={1.5} aria-hidden />
+                      ) : (
+                        <PenLine size={18} strokeWidth={1.5} aria-hidden />
+                      )}
+                    </button>
+                  )}
                 </span>
               </div>
+              {active && note && (
+                <button className="project-row__note" onClick={() => setNoteFor(p.id)}>
+                  {note.split('\n')[0]}
+                </button>
+              )}
               <HoursSlider
                 value={hours}
                 color={p.color}
@@ -181,6 +206,19 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
       <button className="primary-button" onClick={handleSave} disabled={saving}>
         {saveLabel}
       </button>
+
+      {noteProject && (
+        <NoteSheet
+          project={noteProject}
+          hours={hoursOf(state, noteProject.id)}
+          note={noteOf(state, noteProject.id)}
+          onClose={() => setNoteFor(null)}
+          onSave={(text) => {
+            editor.setNote(noteProject.id, text)
+            setNoteFor(null)
+          }}
+        />
+      )}
 
       {startOpen && (
         <StartSheet

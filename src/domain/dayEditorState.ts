@@ -31,6 +31,30 @@ export function setProjectHours(state: DayInput, projectId: string, rawHours: nu
   return { ...state, allocations }
 }
 
+/**
+ * Nastaví (nebo prázdným textem smaže) poznámku projektu.
+ * Projekt s 0 h bez poznámky z konceptu zmizí.
+ */
+export function setProjectNote(state: DayInput, projectId: string, rawNote: string): DayInput {
+  const note = rawNote.trim()
+  const existing = state.allocations.find((a) => a.projectId === projectId)
+  if (!existing) return state
+
+  if (!note && existing.hours === 0) {
+    return { ...state, allocations: state.allocations.filter((a) => a.projectId !== projectId) }
+  }
+  const allocations = state.allocations.map((a) => {
+    if (a.projectId !== projectId) return a
+    const { note: _old, ...rest } = a
+    return note ? { ...rest, note } : rest
+  })
+  return { ...state, allocations }
+}
+
+export function noteOf(state: DayInput, projectId: string): string | undefined {
+  return state.allocations.find((a) => a.projectId === projectId)?.note
+}
+
 export function hoursOf(state: DayInput, projectId: string): number {
   return state.allocations.find((a) => a.projectId === projectId)?.hours ?? 0
 }

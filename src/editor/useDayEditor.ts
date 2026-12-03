@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { db } from '../db/db'
 import { deleteDay, deleteDraft, getDay, getDraft, getSettings, putDraft, saveDay } from '../db/days'
-import { emptyDay, isEmptyDay, resetDay, setProjectHours } from '../domain/dayEditorState'
+import {
+  emptyDay,
+  isEmptyDay,
+  resetDay,
+  setProjectHours,
+  setProjectNote,
+} from '../domain/dayEditorState'
 import type { DayInput, ISODate } from '../domain/types'
 
 /**
@@ -114,6 +120,10 @@ export function useDayEditor(date: ISODate) {
     (projectId: string, hours: number) => update((s) => setProjectHours(s, projectId, hours)),
     [update],
   )
+  const setNote = useCallback(
+    (projectId: string, note: string) => update((s) => setProjectNote(s, projectId, note)),
+    [update],
+  )
   const setStart = useCallback((start: number) => update((s) => ({ ...s, start })), [update])
   const setWorkplace = useCallback(
     (workplaceId: string) => update((s) => ({ ...s, workplaceId })),
@@ -140,5 +150,5 @@ export function useDayEditor(date: ISODate) {
     setMode('saved')
   }, [state])
 
-  return { state, mode, setHours, setStart, setWorkplace, reset, save }
+  return { state, mode, setHours, setNote, setStart, setWorkplace, reset, save }
 }

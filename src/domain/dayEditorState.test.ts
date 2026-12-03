@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDay, isEmptyDay, resetDay, setProjectHours } from './dayEditorState'
+import {
+  emptyDay,
+  isEmptyDay,
+  noteOf,
+  resetDay,
+  setProjectHours,
+  setProjectNote,
+} from './dayEditorState'
 import type { DayInput } from './types'
 
 const base = (): DayInput => ({ ...emptyDay('2026-12-03', 'homeoffice'), start: 480 })
@@ -34,6 +41,29 @@ describe('stav editoru dne', () => {
     expect(s.allocations.find((x) => x.projectId === 'a')).toMatchObject({ hours: 0, note: 'Rozepsáno' })
     s = setProjectHours(s, 'a', 1)
     expect(order(s)).toEqual(['b:1', 'a:1'])
+  })
+
+  it('poznámka se uloží oříznutá, prázdný text ji smaže', () => {
+    let s = setProjectHours(base(), 'a', 2)
+    s = setProjectNote(s, 'a', '  Revize vzorků  ')
+    expect(noteOf(s, 'a')).toBe('Revize vzorků')
+    s = setProjectNote(s, 'a', '   ')
+    expect(noteOf(s, 'a')).toBeUndefined()
+    expect(s.allocations[0]).toEqual({ projectId: 'a', hours: 2, seq: 0 })
+  })
+
+  it('smazání poznámky u projektu s 0 h ho z konceptu odstraní', () => {
+    let s = setProjectHours(base(), 'a', 2)
+    s = setProjectNote(s, 'a', 'Rozepsáno')
+    s = setProjectHours(s, 'a', 0)
+    expect(s.allocations).toHaveLength(1)
+    s = setProjectNote(s, 'a', '')
+    expect(s.allocations).toHaveLength(0)
+  })
+
+  it('poznámku nejde dát projektu, který v den nemá záznam', () => {
+    const s = base()
+    expect(setProjectNote(s, 'x', 'Něco')).toBe(s)
   })
 
   it('hodiny se zarovnají na čtvrthodiny', () => {
