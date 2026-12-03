@@ -1,0 +1,78 @@
+.week {
+  display: grid;
+  grid-template-columns: 32px repeat(7, minmax(0, 1fr)) 32px;
+  gap: 2px;
+  align-items: center;
+  margin: 0 -12px;
+}
+
+/* Šipky: viditelně úzké, dotyková plocha 44 px do odsazení stránky. */
+.week__arrow {
+  height: 64px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.week__arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0 -6px;
+}
+
+.week__day {
+  height: 64px;
+  border-radius: var(--radius-card);
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.week__abbr {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+.week__num {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.week__status {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 13px;
+  white-space: nowrap;
+}
+
+.week__day--dimmed .week__num {
+  color: var(--ink-disabled);
+}
+
+.week__day--missing .week__status {
+  color: var(--accent);
+}
+
+.week__day--selected {
+  background: var(--ink);
+}
+
+.week__day--selected .week__abbr,
+.week__day--selected .week__num,
+.week__day--selected .week__status {
+  color: var(--on-ink);
+}

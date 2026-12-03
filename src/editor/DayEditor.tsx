@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Clock, FileText, PenLine } from 'lucide-react'
@@ -24,6 +24,12 @@ interface Props {
   saveLabel: string
   /** Zavolá se po uložení dne (místo výchozího toastu „Den uložen“). */
   onSaved?: () => void
+  /** Ovládání zvenku (Zrušit v Doplnit den zahodí čekající změnu). */
+  controlRef?: RefObject<DayEditorControl | null>
+}
+
+export interface DayEditorControl {
+  discardPending: () => void
 }
 
 function balanceText(b: DayBalance): string | null {
@@ -43,9 +49,16 @@ function balanceText(b: DayBalance): string | null {
  * Editor jednoho dne: velké číslo, časová osa, začátek práce, pracoviště a táhla projektů.
  * Sdílí ho obrazovky Pracuj a Doplnit den.
  */
-export function DayEditor({ date, saveLabel, onSaved }: Props) {
+export function DayEditor({ date, saveLabel, onSaved, controlRef }: Props) {
   const editor = useDayEditor(date)
-  const { state } = editor
+  const { state, discardPending } = editor
+  useEffect(() => {
+    if (!controlRef) return
+    controlRef.current = { discardPending }
+    return () => {
+      controlRef.current = null
+    }
+  }, [controlRef, discardPending])
   const showToast = useToast()
   const projects = useLiveQuery(() => listProjects(), [])
   const workplaces = useLiveQuery(() => listWorkplaces(), [])

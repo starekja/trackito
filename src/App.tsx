@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { TabBar } from './components/TabBar'
 import { Pracuj } from './screens/Pracuj'
@@ -11,6 +12,10 @@ const FULLSCREEN = ['/doplnit']
 export function App() {
   const { pathname } = useLocation()
   const showTabBar = !FULLSCREEN.includes(pathname)
+
+  useEffect(() => {
+    document.body.dataset.tabbar = String(showTabBar)
+  }, [showTabBar])
 
   return (
     <div className="app">

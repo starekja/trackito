@@ -12,6 +12,7 @@ import {
   recentNotes,
   saveDay,
   savedDates,
+  trackingStart,
 } from './days'
 import { addProject, deleteProject } from './catalog'
 import { DEFAULT_SETTINGS, type DayInput } from '../domain/types'
@@ -109,6 +110,23 @@ describe('uložení dne', () => {
     expect(range.map((d) => d.day.date)).toEqual(['2026-11-30', '2026-12-02'])
     expect(range[0].allocations).toHaveLength(2)
     expect([...(await savedDates('2026-12-01', '2026-12-31', db))]).toEqual(['2026-12-02', '2026-12-10'])
+  })
+})
+
+describe('začátek evidence', () => {
+  it('bez dat je null, jinak nejstarší z prvního uloženého dne a založení projektu', async () => {
+    expect(await trackingStart(db)).toBeNull()
+    await saveDay(day({ date: '2026-11-20' }), db)
+    expect(await trackingStart(db)).toBe('2026-11-20')
+    await db.projects.add({
+      id: 'p',
+      name: 'P',
+      color: '#111111',
+      archived: false,
+      order: 0,
+      createdAt: new Date(2026, 10, 2),
+    })
+    expect(await trackingStart(db)).toBe('2026-11-02')
   })
 })
 

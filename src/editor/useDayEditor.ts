@@ -137,6 +137,12 @@ export function useDayEditor(date: ISODate) {
     [update],
   )
 
+  /** Zahodit neuloženou změnu čekající na průběžné uložení (Zrušit v Doplnit den). */
+  const discardPending = useCallback(() => {
+    window.clearTimeout(timer.current)
+    pending.current = null
+  }, [])
+
   /** Vynulovat den. U uloženého dne smaže i uložené záznamy. */
   const reset = useCallback(async () => {
     if (!state) return
@@ -157,5 +163,5 @@ export function useDayEditor(date: ISODate) {
     setMode('saved')
   }, [state])
 
-  return { state, mode, setHours, setNote, setAbsence, fullDayVacation, setStart, setWorkplace, reset, save }
+  return { state, mode, setHours, setNote, setAbsence, fullDayVacation, setStart, setWorkplace, reset, save, discardPending }
 }

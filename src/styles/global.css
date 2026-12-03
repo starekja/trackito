@@ -330,6 +330,11 @@ button {
   animation: toast-in var(--dur) ease-out;
 }
 
+/* Obrazovka bez spodní lišty (Doplnit den): toast u spodního okraje. */
+body[data-tabbar='false'] .toast {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
 .toast__action {
   min-height: 44px;
   padding: 0 12px;

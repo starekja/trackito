@@ -1,6 +1,7 @@
 import { db as defaultDb, type TrackitoDB } from './db'
 import { newId } from '../lib/id'
 import { isValidHours } from '../domain/daySummary'
+import { toISODate } from '../domain/dates'
 import {
   DEFAULT_SETTINGS,
   type Absence,
@@ -137,6 +138,27 @@ export async function savedDates(
 ): Promise<Set<ISODate>> {
   const keys = await db.days.where('date').between(from, to, true, true).primaryKeys()
   return new Set(keys)
+}
+
+/**
+ * Začátek evidence: nejstarší uložený den, nebo den založení prvního projektu.
+ * Dny před ním se nepovažují za chybějící.
+ */
+export async function trackingStart(db: TrackitoDB = defaultDb): Promise<ISODate | null> {
+  const firstDay = await db.days.orderBy('date').first()
+  const projects = await db.projects.toArray()
+  const created = projects
+    .map((p) => p.createdAt)
+    .filter((d): d is Date => d instanceof Date)
+    .map((d) => toISODate(d))
+    .sort()[0]
+  const candidates = [firstDay?.date, created].filter((d): d is ISODate => !!d).sort()
+  return candidates[0] ?? null
+}
+
+/** Všechna uložená data od `from` (pro hledání chybějících dnů). */
+export async function savedDatesSince(from: ISODate, db: TrackitoDB = defaultDb): Promise<Set<ISODate>> {
+  return new Set(await db.days.where('date').aboveOrEqual(from).primaryKeys())
 }
 
 // ---------- Koncepty ----------

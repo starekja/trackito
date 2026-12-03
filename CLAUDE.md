@@ -235,6 +235,9 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 - Den „chybí“ = pracovní den v minulosti **bez uloženého záznamu**. Den s částečnými hodinami nechybí.
 - V týdenním pásu jdou vybrat i **budoucí dny** (např. dovolená dopředu), víkendy a svátky.
 - Předvýběr nejbližšího chybějícího dne: bez omezení na počet dnů.
+- **[UX] Začátek evidence** = nejstarší uložený den nebo den založení prvního projektu. Dny před ním nechybí (jinak by chyběla celá minulost).
+- **[UX]** Šipky týdenního pásu jsou po stranách pásu. Dnešek má v pásu vždy popisek „dnes“. Zrušit zahodí koncepty dnů rozdělaných během návštěvy obrazovky (koncepty založené dřív zůstanou).
+- Doplnit den jde otevřít s konkrétním dnem přes `#/doplnit?date=YYYY-MM-DD`.
 
 **Projekty a pracoviště**
 - Archivovaný projekt se v DayEditoru zobrazí jen u dne, kde má hodiny.
