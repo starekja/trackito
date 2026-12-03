@@ -254,6 +254,7 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 - Datum ve formátu `3.12.2026`.
 - Sloupec `typ`: práce, dovolená, lékař, nemoc, náhradní volno.
 - U nepřítomností zůstává pracoviště prázdné.
+- **Fáze 8:** projekt rozdělený obědem je v CSV **jeden řádek** (od = začátek, do = konec včetně oběda). Panel exportu: pilulky Měsíc / Čtvrtletí / Vlastní, předvybraný měsíc otevřený v Analyzuj. **[UX]** V rámci dne nejdřív práce v pořadí osy, pak nepřítomnosti. Soubor `trackito-2026-11.csv` (`-2026-Q4`, `-OD_DO`), řádky CRLF, poznámka se středníkem nebo uvozovkami v uvozovkách.
 
 **Prostředí**
 - Projekt zůstává ve složce `Documents\Claude Code\Trackito`.

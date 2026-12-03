@@ -1,8 +1,9 @@
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, getISODay } from 'date-fns'
 import { cs } from 'date-fns/locale'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Share } from 'lucide-react'
 import { listProjects, listWorkplaces } from '../db/catalog'
 import { getDaysInRange, getSettings, type StoredDay } from '../db/days'
 import { eachISODate, fromISODate, monthRange, quarterRange } from '../domain/dates'
@@ -18,6 +19,7 @@ import {
 } from '../domain/monthSummary'
 import { DEFAULT_SETTINGS, type ISODate } from '../domain/types'
 import { useToday } from '../lib/useToday'
+import { ExportSheet } from './analyzuj/ExportSheet'
 import './Analyzuj.css'
 
 const ABSENCE_DOT = 'var(--ink-disabled)'
@@ -34,6 +36,7 @@ function capitalize(s: string) {
 export function Analyzuj() {
   const today = useToday()
   const navigate = useNavigate()
+  const [exportOpen, setExportOpen] = useState(false)
   // Zobrazený měsíc je v adrese (?m=2026-11), aby zůstal po návratu z Doplnit den.
   const [params, setParams] = useSearchParams()
   const m = /^(\d{4})-(\d{2})$/.exec(params.get('m') ?? '')
@@ -168,6 +171,13 @@ export function Analyzuj() {
           </div>
         )}
       </section>
+
+      <button className="primary-button analyze__export" onClick={() => setExportOpen(true)}>
+        <Share size={20} strokeWidth={1.5} aria-hidden />
+        Exportovat a sdílet CSV
+      </button>
+
+      {exportOpen && <ExportSheet month={month} onClose={() => setExportOpen(false)} />}
     </main>
   )
 }
