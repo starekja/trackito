@@ -1,5 +1,5 @@
 import { MAX_ABSENCE_HOURS, snapHours } from './daySummary'
-import { ABSENCE_TYPES, FULL_DAY_ABSENCE_HOURS, type AbsenceType, type DayInput } from './types'
+import { ABSENCE_TYPES, FULL_DAY_ABSENCE_HOURS, NO_WORKPLACE, type AbsenceType, type DayInput } from './types'
 
 /** Další volné pořadí na časové ose. */
 function nextSeq(state: DayInput): number {
@@ -97,6 +97,25 @@ export function isEmptyDay(state: DayInput): boolean {
     state.absences.every((a) => a.hours === 0) &&
     state.allocations.every((a) => a.hours === 0 && !a.note?.trim())
   )
+}
+
+/** Má den hodiny na některém projektu? */
+export function hasWork(state: DayInput): boolean {
+  return state.allocations.some((a) => a.hours > 0)
+}
+
+/**
+ * Ťuknutí na pilulku pracoviště: vybere ho. Ťuknutí na už vybrané ho odznačí,
+ * ale jen když den nemá práci na projektech (den jen s nepřítomností).
+ */
+export function toggleWorkplace(state: DayInput, workplaceId: string): DayInput {
+  if (state.workplaceId !== workplaceId) return { ...state, workplaceId }
+  return hasWork(state) ? state : { ...state, workplaceId: NO_WORKPLACE }
+}
+
+/** Den s prací musí mít pracoviště: když chybí, doplní se `fallback`. */
+export function ensureWorkplace(state: DayInput, fallback: string): DayInput {
+  return state.workplaceId === NO_WORKPLACE && hasWork(state) ? { ...state, workplaceId: fallback } : state
 }
 
 export function emptyDay(date: string, workplaceId: string): DayInput {

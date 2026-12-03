@@ -80,6 +80,12 @@ describe('uložení dne', () => {
     expect(s.lastStart).toBe(510)
   })
 
+  it('den bez pracoviště nepřepíše poslední pracoviště', async () => {
+    await saveDay(day(), db)
+    await saveDay({ date: '2026-12-04', start: null, workplaceId: '', allocations: [], absences: [{ type: 'vacation', hours: 8 }] }, db)
+    expect((await getSettings(db)).lastWorkplaceId).toBe('kancelar')
+  })
+
   it('odmítne neplatné hodiny', async () => {
     await expect(
       saveDay(day({ allocations: [{ projectId: 'a', hours: 1.1, seq: 0 }] }), db),

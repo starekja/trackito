@@ -3,14 +3,16 @@ import { db } from '../db/db'
 import { deleteDay, deleteDraft, getDay, getDraft, getSettings, putDraft, saveDay } from '../db/days'
 import {
   emptyDay,
+  ensureWorkplace,
   isEmptyDay,
   resetDay,
   setAbsenceHours,
   setFullDayVacation,
   setProjectHours,
   setProjectNote,
+  toggleWorkplace,
 } from '../domain/dayEditorState'
-import type { AbsenceType, DayInput, ISODate } from '../domain/types'
+import { NO_WORKPLACE, type AbsenceType, type DayInput, type ISODate } from '../domain/types'
 
 /**
  * - 'draft': den ještě není uložený, změny se průběžně ukládají jako koncept.
@@ -19,6 +21,15 @@ import type { AbsenceType, DayInput, ISODate } from '../domain/types'
 export type EditorMode = 'draft' | 'saved'
 
 const AUTOSAVE_MS = 400
+
+/** Naposledy použité aktivní pracoviště (předvýběr nového dne). */
+async function defaultWorkplace(): Promise<string> {
+  const settings = await getSettings()
+  const active = (await db.workplaces.toArray()).filter((w) => !w.archived)
+  return active.some((w) => w.id === settings.lastWorkplaceId)
+    ? settings.lastWorkplaceId
+    : (active[0]?.id ?? settings.lastWorkplaceId)
+}
 
 async function loadDay(date: ISODate): Promise<{ state: DayInput; mode: EditorMode }> {
   const draft = await getDraft(date)
@@ -44,13 +55,7 @@ async function loadDay(date: ISODate): Promise<{ state: DayInput; mode: EditorMo
       },
     }
   }
-  const settings = await getSettings()
-  const workplaces = await db.workplaces.toArray()
-  const active = workplaces.filter((w) => !w.archived)
-  const workplaceId = active.some((w) => w.id === settings.lastWorkplaceId)
-    ? settings.lastWorkplaceId
-    : (active[0]?.id ?? settings.lastWorkplaceId)
-  return { state: emptyDay(date, workplaceId), mode: 'draft' }
+  return { state: emptyDay(date, await defaultWorkplace()), mode: 'draft' }
 }
 
 async function persist(state: DayInput, mode: EditorMode) {
@@ -67,6 +72,9 @@ export function useDayEditor(date: ISODate) {
   // Neuložená změna čekající na průběžné uložení.
   const pending = useRef<{ state: DayInput; mode: EditorMode } | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  // Pracoviště, které se vybere, když den bez pracoviště dostane práci:
+  // naposledy vybrané v tomto dni, jinak naposledy použité.
+  const fallbackWorkplace = useRef<string>(NO_WORKPLACE)
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current)
@@ -80,6 +88,12 @@ export function useDayEditor(date: ISODate) {
     setState(null)
     loadDay(date).then((r) => {
       if (cancelled) return
+      fallbackWorkplace.current = r.state.workplaceId
+      if (r.state.workplaceId === NO_WORKPLACE) {
+        void defaultWorkplace().then((id) => {
+          if (!cancelled && fallbackWorkplace.current === NO_WORKPLACE) fallbackWorkplace.current = id
+        })
+      }
       setState(r.state)
       setMode(r.mode)
     })
@@ -119,7 +133,7 @@ export function useDayEditor(date: ISODate) {
   )
 
   const setHours = useCallback(
-    (projectId: string, hours: number) => update((s) => setProjectHours(s, projectId, hours)),
+    (projectId: string, hours: number) => update((s) => ensureWorkplace(setProjectHours(s, projectId, hours), fallbackWorkplace.current)),
     [update],
   )
   const setNote = useCallback(
@@ -132,8 +146,11 @@ export function useDayEditor(date: ISODate) {
   )
   const fullDayVacation = useCallback(() => update(setFullDayVacation), [update])
   const setStart = useCallback((start: number) => update((s) => ({ ...s, start })), [update])
-  const setWorkplace = useCallback(
-    (workplaceId: string) => update((s) => ({ ...s, workplaceId })),
+  const selectWorkplace = useCallback(
+    (workplaceId: string) => {
+      fallbackWorkplace.current = workplaceId
+      update((s) => toggleWorkplace(s, workplaceId))
+    },
     [update],
   )
 
@@ -163,5 +180,5 @@ export function useDayEditor(date: ISODate) {
     setMode('saved')
   }, [state])
 
-  return { state, mode, setHours, setNote, setAbsence, fullDayVacation, setStart, setWorkplace, reset, save, discardPending }
+  return { state, mode, setHours, setNote, setAbsence, fullDayVacation, setStart, selectWorkplace, reset, save, discardPending }
 }

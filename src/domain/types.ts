@@ -32,10 +32,13 @@ export interface Day {
   date: ISODate
   /** Začátek práce v minutách od půlnoci (480 = 8:00). */
   start: number | null
-  /** Pracoviště pro celý den. */
+  /** Pracoviště pro celý den. Prázdné (NO_WORKPLACE) jen u dne bez práce, např. jen s nepřítomností. */
   workplaceId: string
   savedAt: Date | null
 }
+
+/** Den bez pracoviště (jen nepřítomnost, žádná práce). */
+export const NO_WORKPLACE = ''
 
 /** Hodiny na projektu v daný den. */
 export interface Allocation {

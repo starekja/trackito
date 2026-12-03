@@ -5,11 +5,13 @@ import {
   setAbsenceHours,
   setFullDayVacation,
   emptyDay,
+  ensureWorkplace,
   isEmptyDay,
   noteOf,
   resetDay,
   setProjectHours,
   setProjectNote,
+  toggleWorkplace,
 } from './dayEditorState'
 import type { DayInput } from './types'
 
@@ -101,5 +103,28 @@ describe('stav editoru dne', () => {
     expect(s).toEqual(emptyDay('2026-12-03', 'homeoffice'))
     expect(isEmptyDay(s)).toBe(true)
     expect(isEmptyDay(base())).toBe(false)
+  })
+})
+
+describe('pracoviště', () => {
+  it('bez práce jde vybrané pracoviště ťuknutím odznačit', () => {
+    let s = setAbsenceHours(base(), 'doctor', 8)
+    s = toggleWorkplace(s, 'homeoffice')
+    expect(s.workplaceId).toBe('')
+    expect(toggleWorkplace(s, 'kancelar').workplaceId).toBe('kancelar')
+  })
+
+  it('s prací na projektu odznačit nejde', () => {
+    const s = setProjectHours(base(), 'haptika', 2)
+    expect(toggleWorkplace(s, 'homeoffice')).toBe(s)
+  })
+
+  it('když den bez pracoviště dostane práci, pracoviště se doplní', () => {
+    const none = { ...base(), workplaceId: '' }
+    expect(ensureWorkplace(none, 'kancelar')).toBe(none) // bez práce beze změny
+    const withWork = ensureWorkplace(setProjectHours(none, 'haptika', 1), 'kancelar')
+    expect(withWork.workplaceId).toBe('kancelar')
+    const chosen = setProjectHours(base(), 'haptika', 1)
+    expect(ensureWorkplace(chosen, 'kancelar').workplaceId).toBe('homeoffice')
   })
 })

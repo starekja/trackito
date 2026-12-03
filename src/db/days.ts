@@ -111,7 +111,7 @@ export async function saveDay(input: DayInput, db: TrackitoDB = defaultDb): Prom
       await db.drafts.delete(input.date)
       await updateSettings(
         {
-          lastWorkplaceId: input.workplaceId,
+          ...(input.workplaceId ? { lastWorkplaceId: input.workplaceId } : {}),
           ...(input.start !== null ? { lastStart: input.start } : {}),
         },
         db,

@@ -99,7 +99,7 @@ export function DayEditor({ date, saveLabel, onSaved, controlRef }: Props) {
     (p) => !p.archived || state.allocations.some((a) => a.projectId === p.id),
   )
   const noteProject = noteFor ? (projects.find((p) => p.id === noteFor) ?? null) : null
-  const visibleWorkplaces =workplaces.filter((w) => !w.archived || w.id === state.workplaceId)
+  const visibleWorkplaces = workplaces.filter((w) => !w.archived || w.id === state.workplaceId)
 
   async function handleSave() {
     if (totals.covered === 0) {
@@ -156,7 +156,7 @@ export function DayEditor({ date, saveLabel, onSaved, controlRef }: Props) {
             key={w.id}
             className={'pill' + (w.id === state.workplaceId ? ' pill--selected' : '')}
             aria-pressed={w.id === state.workplaceId}
-            onClick={() => editor.setWorkplace(w.id)}
+            onClick={() => editor.selectWorkplace(w.id)}
           >
             {w.name}
           </button>
