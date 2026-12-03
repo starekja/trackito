@@ -9,6 +9,8 @@ interface Props {
   onChange: (hours: number) => void
   /** Táhlo je zamčené (např. chybí začátek práce). Dotyk zavolá onBlocked. */
   blocked?: boolean
+  /** Horní mez táhla (výchozí 10 h). */
+  max?: number
   onBlocked?: () => void
 }
 
@@ -21,16 +23,16 @@ const DRAG_THRESHOLD = 4
  * bílý jezdec 28 px s černým obrysem, dotyková plocha 32 px.
  * Svislý pohyb prstem stránku posouvá a hodnotu nemění.
  */
-export function HoursSlider({ value, color, label, onChange, blocked, onBlocked }: Props) {
+export function HoursSlider({ value, color, label, onChange, blocked, onBlocked, max = MAX_HOURS }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ startX: number; startValue: number; moved: boolean } | null>(null)
 
-  const ratio = value / MAX_HOURS
+  const ratio = value / max
 
   function valueAt(clientX: number) {
     const rect = ref.current!.getBoundingClientRect()
     const r = (clientX - rect.left - THUMB / 2) / (rect.width - THUMB)
-    return snapHours(r * MAX_HOURS)
+    return snapHours(r * max, max)
   }
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
@@ -73,12 +75,12 @@ export function HoursSlider({ value, color, label, onChange, blocked, onBlocked 
       PageUp: value + 1,
       PageDown: value - 1,
       Home: 0,
-      End: MAX_HOURS,
+      End: max,
     }
     if (!(e.key in map)) return
     e.preventDefault()
     if (blocked) onBlocked?.()
-    else onChange(snapHours(map[e.key]))
+    else onChange(snapHours(map[e.key], max))
   }
 
   return (
@@ -89,7 +91,7 @@ export function HoursSlider({ value, color, label, onChange, blocked, onBlocked 
       tabIndex={0}
       aria-label={label}
       aria-valuemin={0}
-      aria-valuemax={MAX_HOURS}
+      aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={`${formatHours(value)} h`}
       onPointerDown={onPointerDown}

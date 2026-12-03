@@ -222,7 +222,13 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 - Na konci čtvrtletí se saldo **vynuluje** (kladné i záporné).
 - **Náhradní volno** se do salda nezapočítá (snižuje ho), ale den **kryje**: ve „zbývá“ i ve stavu „chybí“ se počítá jako odpracované.
 - Změna úvazku v Nastav platí i **zpětně**. Celá nepřítomnost je vždy **8 h**.
-- „Celý den dovolená“ nastaví 8 h dovolené a **vynuluje hodiny na projektech**.
+- „Celý den dovolená“ nastaví 8 h dovolené a **vynuluje hodiny na projektech**. Když už projekty mají hodiny, nejdřív se zeptá.
+
+**Sekce Nepřítomnost (fáze 5, návrh `design/proposals/08-Nepritomnost-navrh.html`)**
+- Sbalený řádek „Nepřítomnost“ pod projekty, vpravo součet nepřítomností. Den s nepřítomností se otevře rozbalený.
+- Táhla nepřítomností mají rozsah **0–8 h** (krok 0,25 h).
+- Nepřítomnosti **nepotřebují začátek práce** (na ose nemají úsek).
+- Řádek pod velkým číslem jmenuje nepřítomnosti bez hodin, např. „Dovolená · fond splněn“ nebo „10:00–16:00 · Lékař · fond splněn“.
 - **Svátky** se v kalendáři a týdenním pásu vyznačí automaticky a fond je zohlední (pracovní den se svátkem se do fondu nepočítá).
 
 **Doplnit den**

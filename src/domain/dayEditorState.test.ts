@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  absenceHoursOf,
+  activeAbsenceTypes,
+  setAbsenceHours,
+  setFullDayVacation,
   emptyDay,
   isEmptyDay,
   noteOf,
@@ -64,6 +68,26 @@ describe('stav editoru dne', () => {
   it('poznámku nejde dát projektu, který v den nemá záznam', () => {
     const s = base()
     expect(setProjectNote(s, 'x', 'Něco')).toBe(s)
+  })
+
+  it('nepřítomnost: 0–8 h, 0 h ji odstraní', () => {
+    let s = setAbsenceHours(emptyDay('2026-12-03', 'homeoffice'), 'doctor', 2.1)
+    expect(s.absences).toEqual([{ type: 'doctor', hours: 2 }])
+    s = setAbsenceHours(s, 'sick', 9.5)
+    expect(absenceHoursOf(s, 'sick')).toBe(8)
+    expect(activeAbsenceTypes(s)).toEqual(['doctor', 'sick'])
+    s = setAbsenceHours(s, 'doctor', 0)
+    expect(activeAbsenceTypes(s)).toEqual(['sick'])
+  })
+
+  it('celý den dovolená: 8 h dovolené, projekty na 0 h, poznámka zůstane v konceptu', () => {
+    let s = setProjectHours(base(), 'a', 3)
+    s = setProjectHours(s, 'b', 2)
+    s = setProjectNote(s, 'b', 'Rozepsáno')
+    s = setAbsenceHours(s, 'doctor', 1)
+    s = setFullDayVacation(s)
+    expect(s.absences).toEqual([{ type: 'vacation', hours: 8 }])
+    expect(s.allocations).toEqual([{ projectId: 'b', hours: 0, seq: 1, note: 'Rozepsáno' }])
   })
 
   it('hodiny se zarovnají na čtvrthodiny', () => {

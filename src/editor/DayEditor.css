@@ -236,6 +236,45 @@
   outline-offset: 2px;
 }
 
+/* ---------- Nepřítomnost ---------- */
+
+.absences {
+  display: flex;
+  flex-direction: column;
+}
+
+.absences__toggle {
+  height: 52px;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-body);
+  text-align: left;
+}
+
+.absences--open .absences__toggle {
+  border-bottom: none;
+}
+
+.absences__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-muted);
+  font-size: var(--fs-pill);
+  font-variant-numeric: tabular-nums;
+}
+
+.absences__full-day {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+
 /* ---------- Panel poznámky ---------- */
 
 .note-sheet__project {

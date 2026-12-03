@@ -1,5 +1,5 @@
-import { snapHours } from './daySummary'
-import type { DayInput } from './types'
+import { MAX_ABSENCE_HOURS, snapHours } from './daySummary'
+import { ABSENCE_TYPES, FULL_DAY_ABSENCE_HOURS, type AbsenceType, type DayInput } from './types'
 
 /** Další volné pořadí na časové ose. */
 function nextSeq(state: DayInput): number {
@@ -57,6 +57,32 @@ export function noteOf(state: DayInput, projectId: string): string | undefined {
 
 export function hoursOf(state: DayInput, projectId: string): number {
   return state.allocations.find((a) => a.projectId === projectId)?.hours ?? 0
+}
+
+export function absenceHoursOf(state: DayInput, type: AbsenceType): number {
+  return state.absences.find((a) => a.type === type)?.hours ?? 0
+}
+
+/** Nastaví hodiny nepřítomnosti (0–8 h). 0 h nepřítomnost odstraní. */
+export function setAbsenceHours(state: DayInput, type: AbsenceType, rawHours: number): DayInput {
+  const hours = snapHours(rawHours, MAX_ABSENCE_HOURS)
+  if (absenceHoursOf(state, type) === hours) return state
+  const others = state.absences.filter((a) => a.type !== type)
+  return { ...state, absences: hours > 0 ? [...others, { type, hours }] : others }
+}
+
+/** Celý den dovolená: 8 h dovolené, ostatní nepřítomnosti pryč, projekty na 0 h (poznámky zůstávají v konceptu). */
+export function setFullDayVacation(state: DayInput): DayInput {
+  return {
+    ...state,
+    allocations: state.allocations.filter((a) => !!a.note?.trim()).map((a) => ({ ...a, hours: 0 })),
+    absences: [{ type: 'vacation', hours: FULL_DAY_ABSENCE_HOURS }],
+  }
+}
+
+/** Nepřítomnosti s hodinami v pevném pořadí (Dovolená, Lékař, Nemoc, Náhradní volno). */
+export function activeAbsenceTypes(state: DayInput): AbsenceType[] {
+  return ABSENCE_TYPES.filter((t) => absenceHoursOf(state, t) > 0)
 }
 
 /** Vynulovat: smaže hodiny, nepřítomnosti, začátek i poznámky. Pracoviště zůstává. */

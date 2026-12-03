@@ -8,10 +8,13 @@ interface Hours {
   hours: number
 }
 
-/** Hodnota táhla zarovnaná na krok 0,25 h v rozsahu 0–10 h. */
-export function snapHours(hours: number): number {
+/** Táhla nepřítomností jdou do 8 h (celý den). */
+export const MAX_ABSENCE_HOURS = 8
+
+/** Hodnota táhla zarovnaná na krok 0,25 h v rozsahu 0–max (výchozí 10 h). */
+export function snapHours(hours: number, max = MAX_HOURS): number {
   const snapped = Math.round(hours / HOURS_STEP) * HOURS_STEP
-  return Math.min(MAX_HOURS, Math.max(0, snapped))
+  return Math.min(max, Math.max(0, snapped))
 }
 
 /** Platné hodiny uloženého záznamu: krok 0,25 h, 0 < hours ≤ 10. */

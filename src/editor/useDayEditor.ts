@@ -5,10 +5,12 @@ import {
   emptyDay,
   isEmptyDay,
   resetDay,
+  setAbsenceHours,
+  setFullDayVacation,
   setProjectHours,
   setProjectNote,
 } from '../domain/dayEditorState'
-import type { DayInput, ISODate } from '../domain/types'
+import type { AbsenceType, DayInput, ISODate } from '../domain/types'
 
 /**
  * - 'draft': den ještě není uložený, změny se průběžně ukládají jako koncept.
@@ -124,6 +126,11 @@ export function useDayEditor(date: ISODate) {
     (projectId: string, note: string) => update((s) => setProjectNote(s, projectId, note)),
     [update],
   )
+  const setAbsence = useCallback(
+    (type: AbsenceType, hours: number) => update((s) => setAbsenceHours(s, type, hours)),
+    [update],
+  )
+  const fullDayVacation = useCallback(() => update(setFullDayVacation), [update])
   const setStart = useCallback((start: number) => update((s) => ({ ...s, start })), [update])
   const setWorkplace = useCallback(
     (workplaceId: string) => update((s) => ({ ...s, workplaceId })),
@@ -150,5 +157,5 @@ export function useDayEditor(date: ISODate) {
     setMode('saved')
   }, [state])
 
-  return { state, mode, setHours, setNote, setStart, setWorkplace, reset, save }
+  return { state, mode, setHours, setNote, setAbsence, fullDayVacation, setStart, setWorkplace, reset, save }
 }

@@ -10,9 +10,10 @@ import { useToast } from '../components/Toast'
 import { buildTimeline } from '../domain/timeline'
 import { dayBalance, dayTotals, type DayBalance } from '../domain/daySummary'
 import { formatHours, formatTime } from '../domain/format'
-import { hoursOf, noteOf } from '../domain/dayEditorState'
+import { activeAbsenceTypes, hoursOf, noteOf } from '../domain/dayEditorState'
+import { AbsenceSection } from './AbsenceSection'
 import { NoteSheet } from './NoteSheet'
-import { DEFAULT_SETTINGS, type ISODate } from '../domain/types'
+import { ABSENCE_LABELS, DEFAULT_SETTINGS, type ISODate } from '../domain/types'
 import { StartSheet } from './StartSheet'
 import { useDayEditor } from './useDayEditor'
 import './DayEditor.css'
@@ -72,6 +73,9 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
           timeline && timeline.workMinutes > 0
             ? `${formatTime(timeline.start)}–${formatTime(timeline.end)}${timeline.hasLunch ? ' (vč. oběda)' : ''}`
             : null,
+          activeAbsenceTypes(state)
+            .map((t) => ABSENCE_LABELS[t])
+            .join(', ') || null,
           balanceText(balance),
         ]
           .filter(Boolean)
@@ -97,6 +101,11 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
     } finally {
       setSaving(false)
     }
+  }
+
+  function handleFullDayVacation() {
+    if (totals.work > 0 && !window.confirm('Vynulovat projekty a nastavit 8 h dovolené?')) return
+    editor.fullDayVacation()
   }
 
   async function handleReset() {
@@ -202,6 +211,12 @@ export function DayEditor({ date, saveLabel, onSaved }: Props) {
           )
         })}
       </section>
+
+      <AbsenceSection
+        state={state}
+        onChange={editor.setAbsence}
+        onFullDayVacation={handleFullDayVacation}
+      />
 
       <button className="primary-button" onClick={handleSave} disabled={saving}>
         {saveLabel}
