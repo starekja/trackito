@@ -71,10 +71,14 @@ export function setAbsenceHours(state: DayInput, type: AbsenceType, rawHours: nu
   return { ...state, absences: hours > 0 ? [...others, { type, hours }] : others }
 }
 
-/** Celý den dovolená: 8 h dovolené, ostatní nepřítomnosti pryč, projekty na 0 h (poznámky zůstávají v konceptu). */
+/**
+ * Celý den dovolená: 8 h dovolené, ostatní nepřítomnosti pryč, projekty na 0 h
+ * (poznámky zůstávají v konceptu) a den bez pracoviště.
+ */
 export function setFullDayVacation(state: DayInput): DayInput {
   return {
     ...state,
+    workplaceId: NO_WORKPLACE,
     allocations: state.allocations.filter((a) => !!a.note?.trim()).map((a) => ({ ...a, hours: 0 })),
     absences: [{ type: 'vacation', hours: FULL_DAY_ABSENCE_HOURS }],
   }

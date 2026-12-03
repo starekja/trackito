@@ -107,6 +107,12 @@ describe('stav editoru dne', () => {
 })
 
 describe('pracoviště', () => {
+  it('celý den dovolená pracoviště odznačí', () => {
+    const s = setFullDayVacation(setProjectHours(base(), 'haptika', 2))
+    expect(s.workplaceId).toBe('')
+    expect(ensureWorkplace(setProjectHours(s, 'haptika', 1), 'homeoffice').workplaceId).toBe('homeoffice')
+  })
+
   it('bez práce jde vybrané pracoviště ťuknutím odznačit', () => {
     let s = setAbsenceHours(base(), 'doctor', 8)
     s = toggleWorkplace(s, 'homeoffice')

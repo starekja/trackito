@@ -242,7 +242,7 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 **Projekty a pracoviště**
 - Archivovaný projekt se v DayEditoru zobrazí jen u dne, kde má hodiny.
 - Pilulky pracovišť: když se nevejdou, řádek se posouvá do strany.
-- Den bez práce na projektech (např. jen nepřítomnost) může být **bez pracoviště**: vybranou pilulku jde ťuknutím odznačit. Když se pak potáhne projekt, pracoviště se vybere samo (naposledy vybrané v tom dni, jinak naposledy použité).
+- Den bez práce na projektech (např. jen nepřítomnost) může být **bez pracoviště**: vybranou pilulku jde ťuknutím odznačit. „Celý den dovolená“ pracoviště odznačí sama. Když se pak potáhne projekt, pracoviště se vybere samo (naposledy vybrané v tom dni, jinak naposledy použité).
 
 **Analyzuj**
 - Černě zvýrazněný den v kalendáři = **dnes**. Jde vybrat i jiný den.
