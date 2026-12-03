@@ -260,6 +260,12 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 **Prostředí**
 - Projekt zůstává ve složce `Documents\Claude Code\Trackito`.
 
+**Fáze 9**
+- Obnova ze zálohy JSON **nahradí všechna data** (po potvrzení). Záloha obsahuje i koncepty a nastavení.
+- Ikona: varianta **B · Táhlo** (`public/icon.svg`, PNG přes `npm run icons`).
+- Nastav má sekci **Pracovní doba**: úvazek 1–12 h po 0,25 h, oběd 0–120 min, hranice 0–12 h, čas oběda.
+- Repozitář `starekja/trackito` je veřejný, commity jsou pod GitHub noreply adresou. Push do `main` nasadí aplikaci na https://starekja.github.io/trackito/.
+
 ## 8. Plán stavby
 
 Stav po fázích. Další fázi začni až po mém odsouhlasení předchozí.
