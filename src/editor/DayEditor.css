@@ -380,3 +380,8 @@
 .time-field__input::-webkit-calendar-picker-indicator {
   display: none;
 }
+
+.time-field__unit {
+  font-size: var(--fs-pill);
+  color: var(--ink-muted);
+}

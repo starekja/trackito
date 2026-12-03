@@ -49,3 +49,20 @@
   align-items: center;
   margin-top: -6px;
 }
+
+/* ---------- Pracovní doba a záloha ---------- */
+
+.list-row__value {
+  margin-left: auto;
+  font-size: var(--fs-pill);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.settings-backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

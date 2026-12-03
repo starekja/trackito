@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trackito – návrh ikony (fáze 9)</title>
+<style>
+  body { margin: 0; background: #EFEFED; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; color: #111; padding: 32px 24px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+  p.lead { color: #6B6B6B; margin: 0 0 28px; font-size: 15px; }
+  .variants { display: flex; flex-wrap: wrap; gap: 28px; }
+  .variant { background: #F7F7F5; border: 1px solid #D9D9D6; border-radius: 16px; padding: 20px; width: 260px; display: flex; flex-direction: column; gap: 14px; }
+  .variant h2 { font-size: 18px; margin: 0; }
+  .variant p { margin: 0; color: #6B6B6B; font-size: 14px; line-height: 1.4; }
+  .big svg { width: 180px; height: 180px; display: block; border-radius: 40px; box-shadow: 0 0 0 1px #D9D9D6; }
+  .home { display: flex; gap: 14px; align-items: flex-start; background: linear-gradient(#cfd6dc, #b9c3cc); padding: 14px; border-radius: 12px; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .app svg, .app .other { width: 60px; height: 60px; border-radius: 14px; display: block; }
+  .other { background: #fff; opacity: .55; }
+</style>
+</head>
+<body>
+<h1>Ikona aplikace – 3 varianty</h1>
+<p class="lead">Velikost 180 px (iPhone) a náhled na ploše vedle jiných ikon. Rohy zaobluje iOS sám.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#EFEFED" />
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#9A9A9A" stroke-width="2.5" />
+    </pattern>
+    <!-- A: časová osa na černé -->
+    <symbol id="a" viewBox="0 0 180 180">
+      <rect width="180" height="180" fill="#111111" />
+      <rect x="30" y="78" width="50" height="24" rx="3" fill="#F7F7F5" />
+      <rect x="84" y="78" width="28" height="24" rx="3" fill="#9A9A9A" />
+      <rect x="116" y="78" width="34" height="24" rx="3" fill="#F7F7F5" />
+    </symbol>
+    <!-- B: táhlo na papíře -->
+    <symbol id="b" viewBox="0 0 180 180">
+      <rect width="180" height="180" fill="#EFEFED" />
+      <rect x="28" y="84" width="124" height="12" rx="6" fill="#D9D9D6" />
+      <rect x="28" y="84" width="82" height="12" rx="6" fill="#111111" />
+      <circle cx="110" cy="90" r="22" fill="#FFFFFF" stroke="#111111" stroke-width="5" />
+    </symbol>
+    <!-- C: barevná časová osa s obědem na papíře -->
+    <symbol id="c" viewBox="0 0 180 180">
+      <rect width="180" height="180" fill="#EFEFED" />
+      <rect x="24" y="72" width="40" height="36" fill="#3E5C76" />
+      <rect x="67" y="72" width="22" height="36" fill="#6B7F5A" />
+      <rect x="92" y="72" width="14" height="36" fill="url(#hatch)" />
+      <rect x="109" y="72" width="47" height="36" fill="#A0785A" />
+      <rect x="24" y="118" width="132" height="2" fill="#D9D9D6" />
+    </symbol>
+  </defs>
+</svg>
+
+<div class="variants">
+  <div class="variant">
+    <h2>A · Časová osa na černé</h2>
+    <div class="big"><svg><use href="#a" /></svg></div>
+    <div class="home">
+      <div class="app"><span class="other"></span>Mail</div>
+      <div class="app"><svg><use href="#a" /></svg>Trackito</div>
+      <div class="app"><span class="other"></span>Fotky</div>
+    </div>
+    <p>Dnešní favicona. Kontrastní, na ploše výrazná. Tři úseky dne.</p>
+  </div>
+
+  <div class="variant">
+    <h2>B · Táhlo</h2>
+    <div class="big"><svg><use href="#b" /></svg></div>
+    <div class="home">
+      <div class="app"><span class="other"></span>Mail</div>
+      <div class="app"><svg><use href="#b" /></svg>Trackito</div>
+      <div class="app"><span class="other"></span>Fotky</div>
+    </div>
+    <p>Hlavní ovládací prvek aplikace: dráha, černá výplň a bílý jezdec. Papír a inkoust.</p>
+  </div>
+
+  <div class="variant">
+    <h2>C · Barevná osa s obědem</h2>
+    <div class="big"><svg><use href="#c" /></svg></div>
+    <div class="home">
+      <div class="app"><span class="other"></span>Mail</div>
+      <div class="app"><svg><use href="#c" /></svg>Trackito</div>
+      <div class="app"><span class="other"></span>Fotky</div>
+    </div>
+    <p>Úseky v barvách projektů a šrafovaný oběd, jako na obrazovce Pracuj.</p>
+  </div>
+</div>
+</body>
+</html>
