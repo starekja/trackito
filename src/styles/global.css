@@ -1,0 +1,320 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* ---------- Rozvržení ---------- */
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  position: relative;
+}
+
+.screen {
+  padding: max(52px, calc(env(safe-area-inset-top) + 12px)) var(--pad-x)
+    calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.screen--no-tabbar {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 44px;
+}
+
+/* Hlavička celoobrazovkových formulářů: „Zrušit / Zpět“ vlevo, nadpis uprostřed. */
+.form-header {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+
+.form-header__back {
+  justify-self: start;
+}
+
+.form-header__title {
+  justify-self: center;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.screen-header__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: var(--fs-date);
+  font-weight: 400;
+}
+
+.section-title {
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  margin: 12px 0 0;
+}
+
+.label {
+  font-size: var(--fs-label);
+  color: var(--ink-muted);
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+/* ---------- Tlačítka ---------- */
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.icon-button:disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.text-button {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-muted);
+}
+
+.link-button {
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: var(--fs-label);
+  color: var(--ink-muted);
+  text-decoration: underline;
+}
+
+.link-button--danger {
+  color: var(--accent);
+}
+
+.primary-button {
+  height: var(--button-h);
+  width: 100%;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: var(--fs-button);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.primary-button:disabled {
+  background: var(--ink-disabled);
+}
+
+.pill {
+  height: var(--pill-h);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pill--selected {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* ---------- Seznamy ---------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-row {
+  border-top: 1px solid var(--line);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.list-row__main {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-body);
+}
+
+.list-row__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ---------- Formuláře ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  height: 52px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-card);
+  background: transparent;
+  padding: 0 16px;
+  font-size: var(--fs-body);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+}
+
+.error-text {
+  color: var(--accent);
+  font-size: var(--fs-label);
+}
+
+/* ---------- Spodní panel ---------- */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade-in var(--dur) ease-out;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 12px var(--pad-x) calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: slide-up var(--dur) ease-out;
+}
+
+.sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  align-self: center;
+}
+
+.sheet__title {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  margin: 0;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+}

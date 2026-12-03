@@ -1,0 +1,51 @@
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-empty {
+  margin: 8px 0;
+}
+
+.settings-add {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+
+.settings-archived-title {
+  margin-top: 16px;
+}
+
+/* ---------- Výběr barvy ---------- */
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  justify-content: space-between;
+  row-gap: 12px;
+}
+
+.color-swatch {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  position: relative;
+}
+
+.color-swatch--selected::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -6px;
+}
