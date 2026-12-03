@@ -247,6 +247,7 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 - Černě zvýrazněný den v kalendáři = **dnes**. Jde vybrat i jiný den.
 - Částečné nepřítomnosti se v kalendáři i v kartě zobrazí. Konkrétní podobu navrhnu ve fázi 7.
 - Karta přesčasů ukazuje vždy **aktuální čtvrtletí**.
+- **[UX] Fáze 7:** celodenní nepřítomnost bez práce se v kalendáři zobrazí zkratkou (dov. / lékař / nemoc / NV), částečná jako hodiny se šedou tečkou. Zobrazený měsíc je v adrese (`#/analyzuj?m=YYYY-MM`), takže zůstane po návratu z Doplnit den. Karta přesčasů při saldu ≤ 0 píše „Saldo se vynuluje 31. 12.“, při kladném „Nevybrané se proplatí 31. 12.“.
 
 **Export CSV**
 - Výběr období: měsíc, čtvrtletí, vlastní rozsah od–do.

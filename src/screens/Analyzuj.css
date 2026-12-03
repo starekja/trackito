@@ -1,0 +1,240 @@
+.analyze {
+  gap: 24px;
+  padding-top: max(56px, calc(env(safe-area-inset-top) + 12px));
+}
+
+/* ---------- Měsíc ---------- */
+
+.analyze__month {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.analyze__month .icon-button:first-child {
+  justify-content: flex-start;
+}
+
+.analyze__month .icon-button:last-child {
+  justify-content: flex-end;
+}
+
+.analyze__month-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- Součet a fond ---------- */
+
+.analyze__total {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.analyze__total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.analyze__total-number {
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -1.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.analyze__progress {
+  height: 8px;
+  background: var(--line);
+  display: flex;
+}
+
+.analyze__progress > div {
+  background: var(--ink);
+}
+
+/* ---------- Kalendář ---------- */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calendar__weekdays,
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar__weekdays {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.calendar__grid {
+  border-top: 1px solid var(--line);
+}
+
+.calendar__cell {
+  height: 54px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.calendar__cell--blank {
+  pointer-events: none;
+}
+
+.calendar__num {
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar__label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.calendar__label:empty,
+.calendar__dots:empty {
+  display: none;
+}
+
+.calendar__dots {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+
+.calendar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.calendar__cell--off {
+  color: var(--ink-disabled);
+}
+
+.calendar__cell--today {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.calendar__cell--today .calendar__num {
+  font-weight: 600;
+}
+
+.calendar__cell--today .calendar__label {
+  color: var(--on-ink);
+}
+
+/* ---------- Karty ---------- */
+
+.analyze__cards {
+  display: flex;
+  gap: 12px;
+}
+
+.card {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card__label {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.card__value {
+  font-size: 28px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__note {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+/* ---------- Projekty a pracoviště ---------- */
+
+.analyze__projects {
+  display: flex;
+  flex-direction: column;
+}
+
+.analyze__projects-title {
+  margin: 0;
+  padding-bottom: 8px;
+}
+
+.analyze__empty {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 0;
+}
+
+.analyze__project {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.analyze__project--last {
+  border-bottom: 1px solid var(--line);
+}
+
+.analyze__project-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-body);
+  min-width: 0;
+}
+
+.analyze__project-hours {
+  font-size: var(--fs-pill);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.analyze__workplaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.tag {
+  font-size: var(--fs-small);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
