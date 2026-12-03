@@ -307,9 +307,10 @@ button {
   margin: 0;
 }
 
+/* Ztmavení náběhne jen na pozadí, panel sám zůstává neprůhledný. */
 @keyframes fade-in {
   from {
-    opacity: 0;
+    background-color: transparent;
   }
 }
 
