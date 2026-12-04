@@ -114,3 +114,14 @@ describe('zadání převodu', () => {
     expect(formatSigned(0)).toBe('0')
   })
 })
+
+describe('příklad: z listopadu +1,5 h, v prosinci 9 h', () => {
+  it('k dispozici = převod + prosinec do dneška; dnešek se započte až po uložení', () => {
+    const records = [work('2026-12-01', 9)]
+    const carry = new Map([['2026-12', 1.5]])
+    // 2. 12. ráno: 1. 12. odpracováno 9 h → k dispozici +2,5 h.
+    expect(monthOvertime(records, 2026, 12, '2026-12-02', 8, carry)).toMatchObject({ carry: 1.5, month: 1, total: 2.5 })
+    // Po uložení 2. 12. se 7 h zůstane +1,5 h.
+    expect(monthOvertime([...records, work('2026-12-02', 7)], 2026, 12, '2026-12-02', 8, carry).total).toBe(1.5)
+  })
+})

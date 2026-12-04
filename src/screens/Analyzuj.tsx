@@ -149,14 +149,14 @@ export function Analyzuj() {
       <section className="analyze__cards">
         <div className="card overtime">
           <span className="card__label">
-            Přesčasy Q{overtime.quarter} · {monthName.toLocaleLowerCase('cs')}
+            Přesčasy k dispozici · Q{overtime.quarter}
           </span>
           <span className="card__value">{formatSigned(overtime.total)} h</span>
           <div className="overtime__rows">
             {!overtime.isFirstInQuarter && (
               <button className="overtime__row overtime__carry" onClick={() => setCarryOpen(true)}>
                 <span>
-                  Převod z {prevGenitive}
+                  Z {prevGenitive}
                   {overtime.carryOverridden && <span className="overtime__edited"> · upraveno</span>}
                 </span>
                 <span className="overtime__hours">
@@ -167,8 +167,8 @@ export function Analyzuj() {
             )}
             <div className="overtime__row">
               <span>
-                {monthName}
-                {overtime.running ? ' do dneška' : ''}
+                Za {monthName.toLocaleLowerCase('cs')}
+                {overtime.running && <span className="overtime__edited"> · do dneška</span>}
               </span>
               <span className="overtime__hours">{formatSigned(overtime.month)} h</span>
             </div>

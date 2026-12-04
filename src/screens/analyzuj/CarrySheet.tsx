@@ -7,7 +7,7 @@ import { formatSigned, parseSignedHours, type MonthKey } from '../../domain/over
 interface Props {
   /** Měsíc, DO kterého se převádí. */
   month: MonthKey
-  /** „z listopadu“ */
+  /** „z listopadu“ (nadpis panelu: Převod z listopadu) */
   fromLabel: string
   /** „prosince“ */
   monthGenitive: string
