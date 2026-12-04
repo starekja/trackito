@@ -1,24 +1,27 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { format, getISODay } from 'date-fns'
+import { addMonths, format, getISODay } from 'date-fns'
 import { cs } from 'date-fns/locale'
-import { ChevronLeft, ChevronRight, Share } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Info, PenLine, Share } from 'lucide-react'
 import { listProjects, listWorkplaces } from '../db/catalog'
 import { getDaysInRange, getSettings, type StoredDay } from '../db/days'
-import { eachISODate, fromISODate, monthRange, quarterRange } from '../domain/dates'
+import { getCarryOverrides } from '../db/overtime'
+import { eachISODate, fromISODate, monthRange } from '../domain/dates'
 import { formatHours } from '../domain/format'
 import { holidayName, isWorkday } from '../domain/holidays'
 import {
   ABSENCE_SHORT,
   absenceSummaryText,
-  quarterBalance,
   summarizeMonth,
   type CalendarDay,
   type DayRecord,
+  pluralDays,
 } from '../domain/monthSummary'
+import { formatSigned, monthKey, monthOvertime, workplaceDays } from '../domain/overtime'
 import { DEFAULT_SETTINGS, type ISODate } from '../domain/types'
 import { useToday } from '../lib/useToday'
+import { CarrySheet } from './analyzuj/CarrySheet'
 import { ExportSheet } from './analyzuj/ExportSheet'
 import './Analyzuj.css'
 
@@ -37,6 +40,7 @@ export function Analyzuj() {
   const today = useToday()
   const navigate = useNavigate()
   const [exportOpen, setExportOpen] = useState(false)
+  const [carryOpen, setCarryOpen] = useState(false)
   // Zobrazený měsíc je v adrese (?m=2026-11), aby zůstal po návratu z Doplnit den.
   const [params, setParams] = useSearchParams()
   const m = /^(\d{4})-(\d{2})$/.exec(params.get('m') ?? '')
@@ -47,23 +51,26 @@ export function Analyzuj() {
     setParams({ m: `${next.year}-${String(next.month).padStart(2, '0')}` }, { replace: true })
 
   const range = monthRange(month.year, month.month)
-  const quarter = quarterRange(today)
-  // Načíst zobrazený měsíc i celé aktuální čtvrtletí (karta přesčasů).
-  const loadFrom = range.from < quarter.from ? range.from : quarter.from
-  const loadTo = range.to > quarter.to ? range.to : quarter.to
+  // Celý rok zobrazeného měsíce: čtvrtletí (přesčasy) i dny po pracovištích za rok.
+  const loadFrom = `${month.year}-01-01`
+  const loadTo = `${month.year}-12-31`
 
   const stored = useLiveQuery(() => getDaysInRange(loadFrom, loadTo), [loadFrom, loadTo])
   const projects = useLiveQuery(() => listProjects(), [])
   const workplaces = useLiveQuery(() => listWorkplaces(), [])
   const settings = useLiveQuery(() => getSettings(), []) ?? DEFAULT_SETTINGS
+  const carryOverrides = useLiveQuery(() => getCarryOverrides(), [])
 
-  if (!stored || !projects || !workplaces) return <main className="screen" />
+  if (!stored || !projects || !workplaces || !carryOverrides) return <main className="screen" />
 
   const records = stored.map(toRecord)
   const summary = summarizeMonth(records, range, settings.dailyNetHours)
-  const overtime = quarterBalance(records, today, settings.dailyNetHours)
+  const overtime = monthOvertime(records, month.year, month.month, today, settings.dailyNetHours, carryOverrides)
   const projectById = new Map(projects.map((p) => [p.id, p]))
-  const workplaceName = (id: string) => workplaces.find((w) => w.id === id)?.name ?? id
+  const daysInMonth = workplaceDays(records, range.from, range.to)
+  const daysInYear = workplaceDays(records, loadFrom, loadTo)
+  // Aktivní pracoviště vždy, archivovaná jen s dny v tomto roce.
+  const workplaceRows = workplaces.filter((w) => !w.archived || daysInYear.has(w.id))
 
   const shiftMonth = (delta: number) => {
     const index = month.year * 12 + (month.month - 1) + delta
@@ -74,7 +81,22 @@ export function Analyzuj() {
   const dates = eachISODate(range.from, range.to)
   const leadingBlanks = getISODay(monthDate) - 1
   const progress = summary.fund > 0 ? Math.min(1, summary.total / summary.fund) : 0
-  const quarterEnd = fromISODate(overtime.to)
+  const quarterEnd = fromISODate(overtime.quarterEnd)
+  const quarterEndText = `${quarterEnd.getDate()}. ${quarterEnd.getMonth() + 1}.`
+  const monthName = capitalize(format(monthDate, 'LLLL', { locale: cs }))
+  // Druhý pád: „z listopadu“, „do prosince“.
+  const genitive = (d: Date) => format(d, 'MMMM', { locale: cs })
+  const prevGenitive = genitive(addMonths(monthDate, -1))
+  const nextGenitive = genitive(addMonths(monthDate, 1))
+  let overtimeNote = `Převede se do ${nextGenitive}.`
+  if (overtime.isLastInQuarter) {
+    overtimeNote =
+      overtime.total > 0
+        ? `Nevybraných ${formatSigned(overtime.total)} h se ${quarterEndText} proplatí.`
+        : overtime.total < 0
+          ? `Záporné saldo se ${quarterEndText} vynuluje.`
+          : `Čtvrtletí končí ${quarterEndText}`
+  }
 
   return (
     <main className="screen analyze">
@@ -125,15 +147,35 @@ export function Analyzuj() {
       </section>
 
       <section className="analyze__cards">
-        <div className="card">
-          <span className="card__label">Přesčasy Q{overtime.quarter}</span>
-          <span className="card__value">
-            {overtime.balance > 0 ? '+' : ''}
-            {formatHours(overtime.balance)} h
+        <div className="card overtime">
+          <span className="card__label">
+            Přesčasy Q{overtime.quarter} · {monthName.toLocaleLowerCase('cs')}
           </span>
-          <span className="card__note">
-            {overtime.balance > 0 ? 'Nevybrané se proplatí' : 'Saldo se vynuluje'}{' '}
-            {quarterEnd.getDate()}. {quarterEnd.getMonth() + 1}.
+          <span className="card__value">{formatSigned(overtime.total)} h</span>
+          <div className="overtime__rows">
+            {!overtime.isFirstInQuarter && (
+              <button className="overtime__row overtime__carry" onClick={() => setCarryOpen(true)}>
+                <span>
+                  Převod z {prevGenitive}
+                  {overtime.carryOverridden && <span className="overtime__edited"> · upraveno</span>}
+                </span>
+                <span className="overtime__hours">
+                  {formatSigned(overtime.carry)} h
+                  <PenLine size={16} strokeWidth={1.5} aria-label="Upravit převod" />
+                </span>
+              </button>
+            )}
+            <div className="overtime__row">
+              <span>
+                {monthName}
+                {overtime.running ? ' do dneška' : ''}
+              </span>
+              <span className="overtime__hours">{formatSigned(overtime.month)} h</span>
+            </div>
+          </div>
+          <span className={'card__note' + (overtime.isLastInQuarter ? ' overtime__warning' : '')}>
+            {overtime.isLastInQuarter && <Info size={16} strokeWidth={1.5} aria-hidden />}
+            {overtimeNote}
           </span>
         </div>
         <div className="card">
@@ -161,15 +203,21 @@ export function Analyzuj() {
             </div>
           )
         })}
-        {summary.byWorkplace.length > 0 && (
-          <div className="analyze__workplaces">
-            {summary.byWorkplace.map(({ workplaceId, hours }) => (
-              <span className="tag" key={workplaceId}>
-                {workplaceName(workplaceId)} {formatHours(hours)} h
-              </span>
-            ))}
+      </section>
+
+      <section className="analyze__workplaces">
+        <div className="workplace-days workplace-days--head">
+          <h2 className="section-title">Pracoviště</h2>
+          <span className="label">{monthName}</span>
+          <span className="label">Rok {month.year}</span>
+        </div>
+        {workplaceRows.map((w) => (
+          <div className="workplace-days" key={w.id}>
+            <span>{w.name}</span>
+            <span className="workplace-days__count">{pluralDays(daysInMonth.get(w.id) ?? 0)}</span>
+            <span className="workplace-days__count">{pluralDays(daysInYear.get(w.id) ?? 0)}</span>
           </div>
-        )}
+        ))}
       </section>
 
       <button className="primary-button analyze__export" onClick={() => setExportOpen(true)}>
@@ -177,6 +225,17 @@ export function Analyzuj() {
         Exportovat a sdílet CSV
       </button>
 
+      {carryOpen && (
+        <CarrySheet
+          month={monthKey(month.year, month.month)}
+          fromLabel={`z ${prevGenitive}`}
+          monthGenitive={genitive(monthDate)}
+          carry={overtime.carry}
+          carryComputed={overtime.carryComputed}
+          overridden={overtime.carryOverridden}
+          onClose={() => setCarryOpen(false)}
+        />
+      )}
       {exportOpen && <ExportSheet month={month} onClose={() => setExportOpen(false)} />}
     </main>
   )

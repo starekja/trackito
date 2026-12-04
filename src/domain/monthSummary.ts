@@ -1,5 +1,4 @@
 import { dayTotals } from './daySummary'
-import { quarterOf, quarterRange } from './dates'
 import { formatHours } from './format'
 import { fundHours } from './fund'
 import { ABSENCE_LABELS, ABSENCE_TYPES, FULL_DAY_ABSENCE_HOURS, type AbsenceType, type ISODate } from './types'
@@ -109,33 +108,4 @@ export const ABSENCE_SHORT: Record<AbsenceType, string> = {
   doctor: 'lékař',
   sick: 'nemoc',
   comp_leave: 'NV',
-}
-
-export interface QuarterBalance {
-  quarter: number
-  from: ISODate
-  to: ISODate
-  /** Práce + dovolená, lékař, nemoc (bez náhradního volna). */
-  credited: number
-  fund: number
-  /** Saldo přesčasů = započtené hodiny − fond celého čtvrtletí. */
-  balance: number
-}
-
-/**
- * Přesčasy za čtvrtletí, do kterého patří `date`.
- * Saldo = (práce + nepřítomnosti) − fond celého čtvrtletí; náhradní volno ho snižuje.
- * Na konci čtvrtletí se saldo nuluje (každé čtvrtletí se počítá samostatně).
- */
-export function quarterBalance(
-  records: DayRecord[],
-  date: ISODate,
-  dailyNetHours = 8,
-): QuarterBalance {
-  const { from, to } = quarterRange(date)
-  const credited = records
-    .filter((r) => r.date >= from && r.date <= to)
-    .reduce((s, r) => s + dayTotals(r.allocations, r.absences).credited, 0)
-  const fund = fundHours(from, to, dailyNetHours)
-  return { quarter: quarterOf(date), from, to, credited, fund, balance: credited - fund }
 }

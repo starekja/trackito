@@ -78,3 +78,17 @@ describe('záloha JSON', () => {
     expect(backupFileName('2026-12-03')).toBe('trackito-zaloha-2026-12-03.json')
   })
 })
+
+describe('záloha – převody přesčasů', () => {
+  it('přepsaný převod se zálohuje a obnoví; starší záloha bez něj projde', async () => {
+    await source.overtimeCarry.put({ month: '2026-12', hours: 1.5 })
+    const backup = parseBackup(backupToJson(await createBackup(source)))
+    await restoreBackup(backup, target)
+    expect(await target.overtimeCarry.get('2026-12')).toEqual({ month: '2026-12', hours: 1.5 })
+
+    const old = JSON.parse(backupToJson(await createBackup(source)))
+    old.version = 1
+    delete old.data.overtimeCarry
+    expect(parseBackup(JSON.stringify(old)).data.overtimeCarry).toEqual([])
+  })
+})

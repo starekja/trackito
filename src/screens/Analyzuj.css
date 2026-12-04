@@ -151,6 +151,7 @@
 
 .analyze__cards {
   display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
@@ -225,18 +226,93 @@
   flex-shrink: 0;
 }
 
-.analyze__workplaces {
+/* ---------- Přesčasy ---------- */
+
+.overtime__rows {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 12px;
+  flex-direction: column;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
 }
 
-.tag {
-  font-size: var(--fs-small);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius-pill);
-  padding: 3px 10px;
+.overtime__row {
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--fs-pill);
+  text-align: left;
+}
+
+.overtime__hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.overtime__carry .overtime__hours svg {
+  color: var(--ink-muted);
+}
+
+.overtime__edited {
+  color: var(--ink-muted);
+}
+
+.card__note.overtime__warning {
+  color: var(--ink);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* ---------- Pracoviště: dny za měsíc a rok ---------- */
+
+.analyze__workplaces {
+  display: flex;
+  flex-direction: column;
+}
+
+.workplace-days {
+  display: grid;
+  grid-template-columns: 1fr 84px 84px;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-body);
+}
+
+.workplace-days:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.workplace-days--head {
+  border-top: none;
+  min-height: 0;
+  padding-bottom: 8px;
+}
+
+.workplace-days--head .section-title {
+  margin: 0;
+}
+
+.workplace-days--head .label,
+.workplace-days__count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.workplace-days__count {
+  font-size: var(--fs-pill);
 }
 
 /* ---------- Export CSV ---------- */

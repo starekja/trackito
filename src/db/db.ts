@@ -4,17 +4,19 @@ import type {
   Allocation,
   Day,
   Draft,
+  OvertimeCarry,
   Project,
   Settings,
   Workplace,
 } from '../domain/types'
 
-export type { Absence, Allocation, Day, Draft, Project, Settings, Workplace }
+export type { Absence, Allocation, Day, Draft, OvertimeCarry, Project, Settings, Workplace }
 
 /**
  * Databáze `trackito` v IndexedDB.
  * Verze 1: projekty a pracoviště.
  * Verze 2: dny, alokace, nepřítomnosti, nastavení a koncepty.
+ * Verze 3: přepsané převody přesčasů.
  */
 export class TrackitoDB extends Dexie {
   projects!: EntityTable<Project, 'id'>
@@ -24,6 +26,7 @@ export class TrackitoDB extends Dexie {
   absences!: EntityTable<Absence, 'id'>
   settings!: EntityTable<Settings, 'id'>
   drafts!: EntityTable<Draft, 'date'>
+  overtimeCarry!: EntityTable<OvertimeCarry, 'month'>
 
   constructor(name = 'trackito') {
     super(name)
@@ -37,6 +40,9 @@ export class TrackitoDB extends Dexie {
       absences: 'id, date, type',
       settings: 'id',
       drafts: 'date',
+    })
+    this.version(3).stores({
+      overtimeCarry: 'month',
     })
     this.on('populate', (tx) => {
       tx.table('workplaces').bulkAdd(DEFAULT_WORKPLACES)

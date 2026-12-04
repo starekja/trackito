@@ -1,8 +1,9 @@
 import { db as defaultDb, type TrackitoDB } from './db'
-import type { Absence, Allocation, Day, Draft, Project, Settings, Workplace } from '../domain/types'
+import type { Absence, Allocation, Day, Draft, OvertimeCarry, Project, Settings, Workplace } from '../domain/types'
 
 export const BACKUP_APP = 'trackito'
-export const BACKUP_VERSION = 1
+/** 2: přidané přepsané převody přesčasů (záloha verze 1 je nemá). */
+export const BACKUP_VERSION = 2
 
 /** Záloha celé databáze `trackito` (soubor JSON). */
 export interface Backup {
@@ -17,14 +18,17 @@ export interface Backup {
     absences: Absence[]
     settings: Settings[]
     drafts: Draft[]
+    overtimeCarry: OvertimeCarry[]
   }
 }
 
-const TABLES = ['projects', 'workplaces', 'days', 'allocations', 'absences', 'settings', 'drafts'] as const
+const TABLES = ['projects', 'workplaces', 'days', 'allocations', 'absences', 'settings', 'drafts', 'overtimeCarry'] as const
+/** Tabulky, které ve starší záloze chybět smí. */
+const OPTIONAL: readonly string[] = ['overtimeCarry']
 
 /** Načte celou databázi do zálohy. */
 export async function createBackup(db: TrackitoDB = defaultDb, now = new Date()): Promise<Backup> {
-  const [projects, workplaces, days, allocations, absences, settings, drafts] = await Promise.all([
+  const [projects, workplaces, days, allocations, absences, settings, drafts, overtimeCarry] = await Promise.all([
     db.projects.toArray(),
     db.workplaces.toArray(),
     db.days.toArray(),
@@ -32,12 +36,13 @@ export async function createBackup(db: TrackitoDB = defaultDb, now = new Date())
     db.absences.toArray(),
     db.settings.toArray(),
     db.drafts.toArray(),
+    db.overtimeCarry.toArray(),
   ])
   return {
     app: BACKUP_APP,
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    data: { projects, workplaces, days, allocations, absences, settings, drafts },
+    data: { projects, workplaces, days, allocations, absences, settings, drafts, overtimeCarry },
   }
 }
 
@@ -71,7 +76,7 @@ export function parseBackup(text: string): Backup {
     throw new Error('Záloha je z novější verze aplikace.')
   }
   for (const table of TABLES) {
-    if (!Array.isArray(b.data[table])) throw new Error('Záloha je neúplná.')
+    if (!Array.isArray(b.data[table]) && !OPTIONAL.includes(table)) throw new Error('Záloha je neúplná.')
   }
   const d = b.data
   return {
@@ -86,6 +91,7 @@ export function parseBackup(text: string): Backup {
       absences: d.absences,
       settings: d.settings,
       drafts: d.drafts.map((dr) => ({ ...dr, updatedAt: asDate(dr.updatedAt) ?? new Date() })),
+      overtimeCarry: d.overtimeCarry ?? [],
     },
   }
 }

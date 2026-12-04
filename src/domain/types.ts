@@ -37,6 +37,15 @@ export interface Day {
   savedAt: Date | null
 }
 
+/**
+ * Přepsaný převod přesčasů DO měsíce `month` ('YYYY-MM') z předchozího měsíce čtvrtletí.
+ * Bez záznamu se převod počítá.
+ */
+export interface OvertimeCarry {
+  month: string
+  hours: number
+}
+
 /** Den bez pracoviště (jen nepřítomnost, žádná práce). */
 export const NO_WORKPLACE = ''
 

@@ -218,7 +218,8 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 - O vložení oběda rozhoduje jen práce na projektech, nepřítomnosti ne.
 
 **Fond, přesčasy, nepřítomnosti**
-- Běžící období se speciálně neřeší: saldo se počítá proti fondu celého období.
+- **Přesčasy po měsících** (úprava po fázi 9): saldo měsíce = (práce + nepřítomnosti − náhradní volno) − fond měsíce. **Běžící měsíc** jen do dneška: fond pracovních dnů do včerejška, dnešek až když je uložený; uložené dny po dnešku (dovolená dopředu) se zatím nepočítají. Saldo se **převádí do dalšího měsíce** v rámci čtvrtletí; první měsíc čtvrtletí začíná od nuly.
+- **Převod jde přepsat** (např. když vím, že z listopadu mám +1,5 h): ukládá se jako převod DO měsíce (tabulka `overtimeCarry`, klíč `YYYY-MM`) a další měsíce na něj navazují. Jde vrátit na vypočtenou hodnotu.
 - Na konci čtvrtletí se saldo **vynuluje** (kladné i záporné).
 - **Náhradní volno** se do salda nezapočítá (snižuje ho), ale den **kryje**: ve „zbývá“ i ve stavu „chybí“ se počítá jako odpracované.
 - Změna úvazku v Nastav platí i **zpětně**. Celá nepřítomnost je vždy **8 h**.
@@ -247,8 +248,10 @@ Tato rozhodnutí upřesňují zadání výše. Kde se s ním liší, platí tato
 **Analyzuj**
 - Černě zvýrazněný den v kalendáři = **dnes**. Jde vybrat i jiný den.
 - Částečné nepřítomnosti se v kalendáři i v kartě zobrazí. Konkrétní podobu navrhnu ve fázi 7.
-- Karta přesčasů ukazuje vždy **aktuální čtvrtletí**.
-- **[UX] Fáze 7:** celodenní nepřítomnost bez práce se v kalendáři zobrazí zkratkou (dov. / lékař / nemoc / NV), částečná jako hodiny se šedou tečkou. Zobrazený měsíc je v adrese (`#/analyzuj?m=YYYY-MM`), takže zůstane po návratu z Doplnit den. Karta přesčasů při saldu ≤ 0 píše „Saldo se vynuluje 31. 12.“, při kladném „Nevybrané se proplatí 31. 12.“.
+- Karta přesčasů ukazuje **zobrazený měsíc**: celkem, „Převod z listopadu“ (ťuknutím přepsat, v prvním měsíci čtvrtletí chybí) a „Prosinec (do dneška)“. Pod tím „Převede se do …“, v posledním měsíci čtvrtletí upozornění „Nevybraných +X h se 31. 12. proplatí.“ / „Záporné saldo se 31. 12. vynuluje.“
+- Karty Přesčasy a Nepřítomnosti jsou pod sebou přes celou šířku.
+- **Pracoviště:** počet uložených dnů s prací po pracovištích za zobrazený měsíc a za jeho rok (místo hodin po pracovištích).
+- **[UX] Fáze 7:** celodenní nepřítomnost bez práce se v kalendáři zobrazí zkratkou (dov. / lékař / nemoc / NV), částečná jako hodiny se šedou tečkou. Zobrazený měsíc je v adrese (`#/analyzuj?m=YYYY-MM`), takže zůstane po návratu z Doplnit den.
 
 **Export CSV**
 - Výběr období: měsíc, čtvrtletí, vlastní rozsah od–do.

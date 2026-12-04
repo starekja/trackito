@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { eachISODate, monthRange } from './dates'
-import { isWorkday } from './holidays'
+import { monthRange } from './dates'
 import {
   absenceSummaryText,
   pluralDays,
-  quarterBalance,
   summarizeMonth,
   type DayRecord,
 } from './monthSummary'
@@ -68,50 +66,5 @@ describe('měsíční souhrn', () => {
       }),
     ).toBe('Dovolená 3 dny, Lékař 2 h')
     expect(pluralDays(5)).toBe('5 dní')
-  })
-})
-
-describe('přesčasy za čtvrtletí', () => {
-  /** Každý pracovní den Q4 2026 po 8 h. */
-  const fullQuarter = (): DayRecord[] =>
-    eachISODate('2026-10-01', '2026-12-31').filter(isWorkday).map((d) => work(d, 8))
-
-  it('splněný fond = saldo 0', () => {
-    const q = quarterBalance(fullQuarter(), '2026-12-03')
-    expect(q.quarter).toBe(4)
-    expect(q.fund).toBe(496)
-    expect(q.balance).toBe(0)
-  })
-
-  it('hodiny navíc a práce o víkendu zvyšují saldo', () => {
-    const records = fullQuarter()
-    records[0] = work(records[0].date, 9.5)
-    records.push(work('2026-11-07', 3)) // sobota
-    expect(quarterBalance(records, '2026-11-15').balance).toBe(4.5)
-  })
-
-  it('dovolená, lékař a nemoc se započítají jako odpracované', () => {
-    const records = fullQuarter()
-    records[0] = { ...records[0], allocations: [], absences: [{ type: 'vacation', hours: 8 }] }
-    records[1] = {
-      ...records[1],
-      allocations: [{ projectId: 'A', hours: 6, seq: 0 }],
-      absences: [{ type: 'doctor', hours: 2 }],
-    }
-    expect(quarterBalance(records, '2026-12-03').balance).toBe(0)
-  })
-
-  it('náhradní volno saldo snižuje', () => {
-    const records = fullQuarter()
-    records[0] = { ...records[0], allocations: [], absences: [{ type: 'comp_leave', hours: 8 }] }
-    expect(quarterBalance(records, '2026-12-03').balance).toBe(-8)
-  })
-
-  it('každé čtvrtletí se počítá samostatně (saldo se na konci nuluje)', () => {
-    const records = [...fullQuarter(), work('2026-09-30', 12)]
-    expect(quarterBalance(records, '2026-12-03').balance).toBe(0)
-    const q1 = quarterBalance(records, '2027-01-04')
-    expect(q1.quarter).toBe(1)
-    expect(q1.credited).toBe(0)
   })
 })
